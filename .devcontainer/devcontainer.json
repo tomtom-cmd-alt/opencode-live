@@ -1,6 +1,9 @@
 {
   "name": "opencode live",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/sshd:1": {}
+  },
 
   "forwardPorts": [7681, 8080, 8081],
   "portsAttributes": {
