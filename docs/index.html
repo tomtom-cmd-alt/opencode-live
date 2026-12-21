@@ -54,6 +54,7 @@
     <div class="hint-bar">
       Click the terminal to focus it, then type. Try <code>opencode</code> to launch the AI agent,
       <code>opencode auth login</code> to add a model provider.
+      <span class="gate-note">First load? GitHub shows a one-time “Continue” confirmation — click it.</span>
     </div>
     <div class="embed-wrap" id="terminal-wrap">
       <div class="embed-note" id="terminal-loading">connecting to codespace…</div>
@@ -79,6 +80,7 @@
     <div class="hint-bar">
       Browse, view, edit, upload and download every file in the Codespace — project in
       <span class="mono">/workspaces/opencode-live</span>, home in <span class="mono">~</span>.
+      <span class="gate-note">First load? GitHub shows a one-time “Continue” confirmation — click it.</span>
     </div>
     <div class="embed-wrap" id="files-wrap">
       <div class="embed-note" id="files-loading">connecting to codespace…</div>
@@ -165,6 +167,7 @@
       <div class="card">
         <h2><span class="card-ico">?</span> troubleshooting</h2>
         <ul class="sec-list">
+          <li><strong>“Codespaces Access Port” page inside a tab</strong> — GitHub’s one-time safety gate for public ports; click <em>Continue</em> once per port and it is remembered.</li>
           <li><strong>Terminal tab is blank / offline</strong> — the Codespace is probably asleep; wake it with ▶ start (needs token) or at <a href="https://github.com/codespaces" target="_blank" rel="noopener">github.com/codespaces</a>.</li>
           <li><strong>Embed refused</strong> — some browsers/networks block third-party frames; use “open in new tab ↗”.</li>
           <li><strong>Services died</strong> — in the terminal run <code>bash .devcontainer/setup.sh start</code>, or restart the Codespace from the editor.</li>
