@@ -183,6 +183,7 @@
       .then(function (r) {
         if (r.ok || r.status === 202) {
           elDetail.textContent = action + " requested…";
+          if (action === "start") dispatchWatchdog();
           pollUntilUp(action === "start" ? 90 : 20);
         } else {
           return r.json().then(function (e) {
@@ -192,6 +193,17 @@
       })
       .catch(function () { toast("network error"); })
       .then(function () { btn.disabled = false; });
+  }
+
+  /* After a wake, Codespaces resets port visibility to private; the
+   * ports-public workflow (needs Actions permission on the token) or its
+   * 10-minute schedule re-publishes the console ports. */
+  function dispatchWatchdog() {
+    var c = cfg();
+    if (!c.token) return;
+    api("/repos/" + c.owner + "/" + c.repo + "/actions/workflows/ports-public.yml/dispatches",
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"ref":"main"}' })
+      .catch(function () {});
   }
 
   function pollUntilUp(maxSec) {
