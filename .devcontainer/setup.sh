@@ -12,6 +12,11 @@ LOG_DIR="$HOME/.opencode-live"
 mkdir -p "$LOG_DIR"
 LOG="$LOG_DIR/setup.log"
 touch "$LOG"
+# Mirror logs into the workspace so the status server (:8081) can serve them
+# for remote debugging: https://<codespace>-8081.app.github.dev/setup.log
+for f in setup ttyd filebrowser status; do
+  ln -sf "$LOG_DIR/$f.log" "$WORKDIR/$f.log" 2>/dev/null || true
+done
 
 log() { echo "[$(date -u +%FT%TZ)] $*" >>"$LOG"; }
 log "=== setup [$MODE] start ==="
@@ -107,6 +112,9 @@ case "$MODE" in
     ensure_filebrowser
     ensure_opencode
     ensure_python3
+    start_ttyd
+    start_filebrowser
+    start_status
     ;;
   start)
     command -v ttyd >/dev/null 2>&1 || ensure_ttyd

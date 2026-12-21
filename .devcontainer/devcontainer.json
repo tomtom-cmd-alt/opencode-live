@@ -10,7 +10,7 @@
   },
   "otherPortsAttributes": { "onAutoForward": "silent" },
 
-  "postCreateCommand": "bash .devcontainer/setup.sh install",
-  "postStartCommand": "bash .devcontainer/setup.sh start",
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "bash .devcontainer/setup.sh",
   "remoteUser": "codespace"
 }
