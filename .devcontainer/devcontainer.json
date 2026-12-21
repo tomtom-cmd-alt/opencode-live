@@ -1,6 +1,5 @@
 {
   "name": "opencode live",
-  "build": {},
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
 
   "forwardPorts": [7681, 8080, 8081],
