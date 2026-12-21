@@ -1,0 +1,31 @@
+name: ports-public
+
+# Codespaces resets forwarded ports to private visibility on every
+# stop/start. This watchdog re-publishes the opencode-live console ports
+# while the codespace is running, so the GitHub Pages console keeps
+# working unauthenticated across sleep/wake cycles.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+concurrency:
+  group: ports-public
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Republish ports while the codespace runs
+        env:
+          GH_TOKEN: ${{ secrets.CODESPACE_PAT }}
+          CODESPACE: opencode-live-6v4wq5v54gwpc4grv
+        run: |
+          set -euxo pipefail
+          state="$(gh api "/user/codespaces/$CODESPACE" --jq .state)"
+          if [ "$state" != "Available" ]; then
+            echo "codespace state is '$state' — nothing to publish"
+            exit 0
+          fi
+          gh codespace ports visibility 7681:public 8080:public 8081:public -c "$CODESPACE"

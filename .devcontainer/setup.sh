@@ -104,6 +104,37 @@ start_status() {
     >>"$LOG_DIR/status.log" 2>&1 &
 }
 
+# ----------------------------------------------------------------- boot hook
+# The codespace infra runs /usr/local/share/ssh-init.sh as PID 1's init at
+# every container boot (it starts sshd). Chain our service bootstrap into it
+# so the console survives every stop/start cycle. Idempotent: skipped if the
+# marker is already present. Never fails (runs detached, before `exec "$@"`).
+
+ensure_boot_hook() {
+  local hook="/usr/local/share/ssh-init.sh"
+  [ -f "$hook" ] || return 0
+  grep -q "OPENCODE-LIVE-BOOT" "$hook" && return 0
+  log "installing boot hook into $hook"
+  local tmp
+  tmp="$(mktemp)"
+  cat >"$tmp" <<'EOF'
+# OPENCODE-LIVE-BOOT: start opencode-live console services (added by setup.sh)
+(setsid sudo -u vscode bash /workspaces/opencode-live/.devcontainer/setup.sh start </dev/null >>/tmp/opencode-live-boot.log 2>&1 &) || true
+# OPENCODE-LIVE-BOOT end
+EOF
+  # insert before the final `exec "$@"` line (awk keeps the original mode)
+  sudo awk -v inc="$tmp" '
+    !done && /^exec "\$@"/ {
+      while ((getline line < inc) > 0) print line
+      close(inc)
+      done = 1
+    }
+    { print }
+  ' "$hook" >"$tmp.awk" && sudo cp "$tmp.awk" "$hook" && sudo chmod 755 "$hook"
+  rm -f "$tmp" "$tmp.awk"
+  log "boot hook installed: $(grep -c OPENCODE-LIVE-BOOT "$hook") marker(s)"
+}
+
 # -------------------------------------------------------------------- main
 
 case "$MODE" in
@@ -135,5 +166,8 @@ case "$MODE" in
     start_status
     ;;
 esac
+
+# install/re-verify the boot hook in every mode (idempotent)
+ensure_boot_hook
 
 log "=== setup [$MODE] done ==="
