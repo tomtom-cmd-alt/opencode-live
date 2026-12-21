@@ -1,6 +1,6 @@
 {
   "name": "opencode live",
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
 
   "forwardPorts": [7681, 8080, 8081],
   "portsAttributes": {
@@ -11,6 +11,5 @@
   "otherPortsAttributes": { "onAutoForward": "silent" },
 
   "postCreateCommand": "bash .devcontainer/setup.sh",
-  "postStartCommand": "bash .devcontainer/setup.sh",
-  "remoteUser": "codespace"
+  "postStartCommand": "bash .devcontainer/setup.sh"
 }
