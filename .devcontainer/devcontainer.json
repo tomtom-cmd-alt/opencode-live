@@ -1,0 +1,17 @@
+{
+  "name": "opencode live",
+  "build": {},
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+
+  "forwardPorts": [7681, 8080, 8081],
+  "portsAttributes": {
+    "7681": { "label": "Terminal (ttyd)", "onAutoForward": "silent" },
+    "8080": { "label": "Files (filebrowser)", "onAutoForward": "silent" },
+    "8081": { "label": "Status (live)", "onAutoForward": "silent" }
+  },
+  "otherPortsAttributes": { "onAutoForward": "silent" },
+
+  "postCreateCommand": "bash .devcontainer/setup.sh install",
+  "postStartCommand": "bash .devcontainer/setup.sh start",
+  "remoteUser": "codespace"
+}

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>opencode/live — codespace console</title>
+<meta name="description" content="Live web terminal, file manager and status console for an opencode Codespace.">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="18" fill="%230a192f"/><path d="M22 32l18 18-18 18" stroke="%2364ffda" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M48 72h30" stroke="%2364ffda" stroke-width="9" stroke-linecap="round"/></svg>'>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="prompt">~$</span>
+    <h1>opencode<span class="accent">/live</span></h1>
+  </div>
+  <div class="top-actions">
+    <a class="pill-link" id="pill" href="#info" title="Server &amp; docs">
+      <span class="pill checking"><span class="dot"></span><span id="pill-text">checking…</span></span>
+    </a>
+    <button id="btn-settings" class="icon-btn" title="Settings" aria-label="Settings">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Console views">
+  <button class="tab active" data-tab="terminal" role="tab" aria-selected="true">
+    <span class="tab-ico">▌</span> Terminal
+  </button>
+  <button class="tab" data-tab="files" role="tab" aria-selected="false">
+    <span class="tab-ico">▤</span> Files
+  </button>
+  <button class="tab" data-tab="info" role="tab" aria-selected="false">
+    <span class="tab-ico">ⓘ</span> Server &amp; Docs
+  </button>
+</nav>
+
+<main>
+
+  <!-- ════════════════════════════════ TERMINAL ══════════════════════════ -->
+  <section id="panel-terminal" class="panel active" role="tabpanel">
+    <div class="panel-bar">
+      <div>
+        <span class="panel-title">live terminal</span>
+        <span class="panel-sub">ttyd · bash · full keyboard input</span>
+      </div>
+      <div class="bar-actions">
+        <button class="mini-btn" id="terminal-reload" title="Reload the embedded terminal">⟳ reconnect</button>
+        <a class="mini-btn" id="terminal-open" target="_blank" rel="noopener">open in new tab ↗</a>
+      </div>
+    </div>
+    <div class="hint-bar">
+      Click the terminal to focus it, then type. Try <code>opencode</code> to launch the AI agent,
+      <code>opencode auth login</code> to add a model provider.
+    </div>
+    <div class="embed-wrap" id="terminal-wrap">
+      <div class="embed-note" id="terminal-loading">connecting to codespace…</div>
+      <div class="embed-note warn" id="terminal-setup" hidden>
+        <strong>Codespace not configured yet.</strong>
+        Open <span class="mono">⚙ Settings</span> and set the codespace name.
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════════════════════════ FILES ════════════════════════════ -->
+  <section id="panel-files" class="panel" role="tabpanel" hidden>
+    <div class="panel-bar">
+      <div>
+        <span class="panel-title">files</span>
+        <span class="panel-sub">filebrowser · whole codespace filesystem</span>
+      </div>
+      <div class="bar-actions">
+        <button class="mini-btn" id="files-reload" title="Reload the file manager">⟳ reload</button>
+        <a class="mini-btn" id="files-open" target="_blank" rel="noopener">open in new tab ↗</a>
+      </div>
+    </div>
+    <div class="hint-bar">
+      Browse, view, edit, upload and download every file in the Codespace — project in
+      <span class="mono">/workspaces/opencode-live</span>, home in <span class="mono">~</span>.
+    </div>
+    <div class="embed-wrap" id="files-wrap">
+      <div class="embed-note" id="files-loading">connecting to codespace…</div>
+      <div class="embed-note warn" id="files-setup" hidden>
+        <strong>Codespace not configured yet.</strong> Open <span class="mono">⚙ Settings</span>.
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════ SERVER INFO ════════════════════════ -->
+  <section id="panel-info" class="panel" role="tabpanel" hidden>
+    <div class="cards">
+
+      <div class="card" id="status-card">
+        <h2><span class="card-ico">◉</span> codespace status</h2>
+        <div class="status-row">
+          <span class="pill" id="pill2"><span class="dot"></span><span id="pill2-text">checking…</span></span>
+          <span class="muted" id="status-detail">pinging…</span>
+        </div>
+        <div class="versions" id="versions">
+          <div class="ver-row"><span class="ver-k">opencode</span><span class="mono" data-ver="opencode">…</span></div>
+          <div class="ver-row"><span class="ver-k">ttyd</span><span class="mono" data-ver="ttyd">…</span></div>
+          <div class="ver-row"><span class="ver-k">filebrowser</span><span class="mono" data-ver="filebrowser">…</span></div>
+        </div>
+        <div class="control-row">
+          <button class="btn accent" id="btn-start">▶ start codespace</button>
+          <button class="btn" id="btn-stop">■ stop codespace</button>
+        </div>
+        <p class="fine" id="auth-note">
+          Start/Stop use the GitHub API. Add a personal access token with
+          <strong>Codespaces</strong> permission in <span class="mono">⚙ Settings</span> — it is stored
+          only in this browser's <span class="mono">localStorage</span> and sent only to
+          <span class="mono">api.github.com</span>.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2><span class="card-ico">▲</span> opencode quickstart</h2>
+        <p class="card-p">The AI coding agent is installed on the Codespace's <span class="mono">PATH</span>. In the Terminal tab:</p>
+        <div class="cmds">
+          <div class="cmd-row"><code>opencode</code><span class="cmd-what">launch the interactive TUI agent</span></div>
+          <div class="cmd-row"><code>opencode auth login</code><span class="cmd-what">connect a model provider (API key / OAuth)</span></div>
+          <div class="cmd-row"><code>opencode run "explain this repo"</code><span class="cmd-what">one-shot prompt, prints the reply</span></div>
+          <div class="cmd-row"><code>opencode run --continue "go on"</code><span class="cmd-what">continue the previous session</span></div>
+          <div class="cmd-row"><code>opencode agent list</code><span class="cmd-what">list available agents</span></div>
+          <div class="cmd-row"><code>opencode models</code><span class="cmd-what">list configured models</span></div>
+        </div>
+        <p class="fine">Docs: <a href="https://opencode.ai/docs" target="_blank" rel="noopener">opencode.ai/docs</a></p>
+      </div>
+
+      <div class="card">
+        <h2><span class="card-ico">⚙</span> how it works</h2>
+        <div class="arch mono">
+<pre>┌─ GitHub Pages (this site) ─┐    ┌─ GitHub Codespace ─────────┐
+│  terminal tab ──────────── │───▶│ :7681 ttyd  (live shell)   │
+│  files tab ─────────────── │───▶│ :8080 filebrowser          │
+│  status / start / stop ───│───▶│ api.github.com  (Codespaces)│
+└────────────────────────────┘    │ :8081 status + ping        │
+                                  └─ opencode · 4-core · 16 GB ─┘</pre>
+        </div>
+        <p class="card-p">
+          The Codespace runs <strong>ttyd</strong> (a browser terminal),
+          <strong>filebrowser</strong> (file manager) and the <strong>opencode</strong> AI agent.
+          Services auto-start on every boot via <span class="mono">.devcontainer/setup.sh</span>.
+          The Codespace sleeps after ~30 min idle — press <strong>start</strong> to wake it.
+        </p>
+        <div class="control-row">
+          <a class="btn" id="btn-editor" target="_blank" rel="noopener">open VS Code editor ↗</a>
+          <a class="btn" id="btn-repo" target="_blank" rel="noopener">view repo ↗</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span class="card-ico">⚑</span> security notes</h2>
+        <ul class="sec-list">
+          <li>The three ports are <strong>public</strong> (unguessable random URLs) so the Pages site can embed them without a GitHub login — anyone holding a URL can use the terminal and files.</li>
+          <li>To lock down: in the editor's Ports panel set visibility to <em>Private</em>, or run
+            <code>gh codespace ports visibility 7681:private 8080:private 8081:private -c &lt;codespace-name&gt;</code>.</li>
+          <li>A token entered in Settings never leaves your browser except as an <span class="mono">Authorization</span> header to <span class="mono">api.github.com</span>.</li>
+          <li>All traffic is HTTPS over GitHub's <span class="mono">app.github.dev</span> forwarder.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2><span class="card-ico">?</span> troubleshooting</h2>
+        <ul class="sec-list">
+          <li><strong>Terminal tab is blank / offline</strong> — the Codespace is probably asleep; wake it with ▶ start (needs token) or at <a href="https://github.com/codespaces" target="_blank" rel="noopener">github.com/codespaces</a>.</li>
+          <li><strong>Embed refused</strong> — some browsers/networks block third-party frames; use “open in new tab ↗”.</li>
+          <li><strong>Services died</strong> — in the terminal run <code>bash .devcontainer/setup.sh start</code>, or restart the Codespace from the editor.</li>
+          <li><strong>New codespace after deletion</strong> — update its name in ⚙ Settings (or <span class="mono">docs/config.js</span>).</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span class="mono footer-path" id="footer-repo">tomtom-cmd-alt/opencode-live</span>
+  <span class="footer-sep">·</span>
+  <span id="footer-cs">codespace <span class="mono" id="footer-cs-name">—</span></span>
+  <span class="footer-sep">·</span>
+  <a href="https://github.com/tomtom-cmd-alt/opencode-live" target="_blank" rel="noopener">source</a>
+</footer>
+
+<!-- ══════════════════════════════ SETTINGS ══════════════════════════════ -->
+<dialog id="settings">
+  <form method="dialog" class="settings-form">
+    <h2>settings</h2>
+
+    <label class="field">
+      <span>codespace name</span>
+      <span class="field-hint">e.g. <span class="mono">fuzzy-space-abc123…</span> — from github.com/codespaces</span>
+      <input type="text" id="in-name" autocomplete="off" spellcheck="false" placeholder="fuzzy-space-xxxxxxxxxxxx">
+    </label>
+
+    <label class="field">
+      <span>codespace id <span class="opt">(optional — for start/stop)</span></span>
+      <input type="text" id="in-id" autocomplete="off" spellcheck="false" placeholder="csid_… or numeric">
+    </label>
+
+    <label class="field">
+      <span>GitHub token <span class="opt">(optional — start/stop + exact state)</span></span>
+      <span class="field-hint">fine-grained PAT with <strong>Codespaces: read &amp; write</strong>; stays in this browser only</span>
+      <input type="password" id="in-token" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+    </label>
+
+    <div class="settings-actions">
+      <button type="button" class="btn" id="btn-reset">reset</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" id="btn-cancel">cancel</button>
+      <button type="button" class="btn accent" id="btn-save">save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
